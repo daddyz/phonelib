@@ -117,10 +117,11 @@ module Phonelib
     end
 
     def viable_input?
-      candidate = significant_original_s.sub(cr('[^0-9A-Za-z]+\z'), '')
       return false if Phonelib.strict_check && !sanitized.match?(cr('\A[0-9]+\z'))
 
-      minimum_digits = candidate.match?(cr('\A[0-9]+\z')) ? 2 : 3
+      # digits only once trailing non-alphanumeric characters are dropped
+      digits_only = significant_original_s.match?(cr('\A[0-9]+[^0-9A-Za-z]*\z'))
+      minimum_digits = digits_only ? 2 : 3
       sanitized.length >= minimum_digits
     end
 
@@ -135,7 +136,13 @@ module Phonelib
     def passed_country_invalid?
       return false if significant_original_s.start_with?(Core::PLUS_SIGN)
 
-      passed_countries = Array(@passed_country).compact
+      passed = @passed_country
+      return false if passed.nil?
+      if passed.is_a?(String) || passed.is_a?(Symbol)
+        return !Phonelib.phone_data.key?(normalize_passed_country(passed))
+      end
+
+      passed_countries = Array(passed).compact
       passed_countries.any? && passed_countries.none? do |country|
         Phonelib.phone_data.key?(normalize_passed_country(country))
       end
@@ -268,14 +275,25 @@ module Phonelib
     end
 
     def digits_after_international_dialing_prefix
-      diagnostic_countries.each do |country|
-        data = Phonelib.phone_data[country]
-        next unless data && data[Core::INTERNATIONAL_PREFIX]
+      countries = @passed_country || Phonelib.default_country
+      return if countries.nil?
+      if countries.is_a?(String) || countries.is_a?(Symbol)
+        return digits_after_country_international_prefix(normalize_passed_country(countries))
+      end
 
-        prefix = sanitized.match(cr("^(?:#{data[Core::INTERNATIONAL_PREFIX]})"))
-        return sanitized[prefix[0].length..-1] if prefix
+      diagnostic_countries.each do |country|
+        digits = digits_after_country_international_prefix(country)
+        return digits if digits
       end
       nil
+    end
+
+    def digits_after_country_international_prefix(country)
+      data = Phonelib.phone_data[country]
+      return unless data && data[Core::INTERNATIONAL_PREFIX]
+
+      prefix = sanitized.match(cr("^(?:#{data[Core::INTERNATIONAL_PREFIX]})"))
+      sanitized[prefix[0].length..-1] if prefix
     end
 
     def diagnostic_countries
@@ -285,9 +303,11 @@ module Phonelib
     end
 
     def country_calling_code_for(digits)
-      (1..3).map { |length| digits[0, length] }.find do |code|
-        Phonelib.data_by_country_codes.key?(code)
+      (1..3).each do |length|
+        code = digits[0, length]
+        return code if Phonelib.data_by_country_codes.key?(code)
       end
+      nil
     end
 
     def policy_validation_errors(options, possible)
