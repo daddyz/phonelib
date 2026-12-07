@@ -36,7 +36,9 @@ module Phonelib
         @passed_country = passed_country(country)
         @data = analyze(sanitized, @passed_country)
         # must run before anything memoizes validity or country
-        national_double_zero_fallback(country) unless any_valid?(@data)
+        if Phonelib.double_zero_preference == :national || !any_valid?(@data)
+          national_double_zero_fallback(country)
+        end
         # the national number must come from the country #country reports:
         # another entry can be a possible-only match, and mixing entries makes
         # e164 splice one country's code onto another's number (issue #355)
@@ -213,9 +215,14 @@ module Phonelib
       data.values.any? { |d| d[:valid].any? }
     end
 
+    # @private checks whether analyze result has any possible country entry
+    def any_possible?(data)
+      data.values.any? { |d| d[:possible].any? }
+    end
+
     # @private a leading 00 is read as an international prefix first; when
-    # that reading is not valid, retry it as national digits of the passed or
-    # default country
+    # that reading is not valid (or always, with double_zero_preference set to
+    # :national), retry it as national digits of the passed or default country
     def national_double_zero_fallback(country)
       return unless (country || Phonelib.default_country) &&
                     significant_original_s.start_with?('00') &&
@@ -227,12 +234,20 @@ module Phonelib
       # would read the remaining digits as another country's national number
       national_countries = country_or_default_country(national_country)
       national_data = analyze(sanitized, national_countries).slice(*national_countries)
-      if any_valid?(national_data)
+      if national_reading_better?(national_data)
         @passed_country = national_country
         @data = national_data
       else
         @original_starts_with_plus_or_double_zero = true
       end
+    end
+
+    # @private a valid national reading wins; a possible one only when the
+    # international reading is not even possible
+    def national_reading_better?(national_data)
+      return true if any_valid?(national_data)
+
+      !any_possible?(@data) && any_possible?(national_data)
     end
 
     # @private extracts extension from passed phone number if provided

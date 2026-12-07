@@ -15,6 +15,7 @@ describe Phonelib do
     Phonelib.sanitize_regex = '[^0-9]+'
     Phonelib.ignore_plus = false
     Phonelib.strict_double_prefix_check = false
+    Phonelib.double_zero_preference = :international
   end
 
   it 'must be a Module' do

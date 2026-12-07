@@ -85,6 +85,15 @@ To disable sanitizing of double prefix on passed phone number
 Phonelib.strict_double_prefix_check = true
 ```
 
+A number starting with ```00``` is read as an international number first (default). When that number is not valid and a country is passed or set as default, it is read as a national number of that country instead, so ```0061 2345 678``` with FR becomes ```+33612345678```. If you validate national numbers with extra zero (double), you can make the national reading win whenever it is valid.`
+
+``` ruby
+Phonelib.default_country = 'FR'
+Phonelib.parse('00687751234').e164 # => "+687751234" (New Caledonia)
+Phonelib.double_zero_preference = :national
+Phonelib.parse('00687751234').e164 # => "+33687751234" (France)
+```
+
 To set different extension separator on formatting, this setting doesn't affect parsing. Default setting is ';'
 
 ``` ruby

@@ -188,6 +188,32 @@ module Phonelib
       @@strict_double_prefix_check = strict
     end
 
+    # @private allowed values for double_zero_preference
+    DOUBLE_ZERO_PREFERENCES = [:international, :national].freeze
+
+    # @private how to read a leading 00 when a passed or default country is set
+    @@double_zero_preference = :international
+
+    # getter for double zero preference
+    # @return [Symbol] :international (default) reads a leading 00 as an
+    #   international prefix first, :national prefers a valid national number
+    #   of the passed or default country
+    def double_zero_preference
+      @@double_zero_preference
+    end
+
+    # setter for double zero preference
+    # @param preference [Symbol|String] :international or :national
+    # @return [Symbol] reading preferred for numbers starting with 00
+    def double_zero_preference=(preference)
+      preference = preference.to_s.to_sym
+      unless DOUBLE_ZERO_PREFERENCES.include?(preference)
+        raise ArgumentError, "double_zero_preference must be one of #{DOUBLE_ZERO_PREFERENCES.join(', ')}"
+      end
+
+      @@double_zero_preference = preference
+    end
+
     @@override_phone_data = nil
     # setter for data file to use
     def override_phone_data=(file_path)
