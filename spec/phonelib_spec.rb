@@ -1308,6 +1308,15 @@ describe Phonelib do
       expect(p2.country).to eq('US')
     end
 
+    it 'adds patterns for a type the country has no data for' do
+      expect(Phonelib.phone_data['US'][Phonelib::Core::TYPES]).not_to have_key(Phonelib::Core::PAGER)
+      Phonelib.add_additional_regex :us, Phonelib::Core::PAGER, '0{10}'
+      phone = Phonelib.parse('+1-000-000-0000')
+      expect(phone.valid?).to be(true)
+      expect(phone.types).to eq([Phonelib::Core::PAGER])
+      expect(phone.possible_types).to include(Phonelib::Core::PAGER)
+    end
+
     it 'dump correct' do
       Phonelib.additional_regexes = []
       expect(Phonelib.additional_regexes).to eq({})

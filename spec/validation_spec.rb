@@ -236,8 +236,20 @@ describe 'phone validation diagnostics' do
     expect(phone.validation.possibility).to eq(:possible)
   end
 
-  it 'reports a length between the regional bounds that is not permitted' do
+  it 'reports a length is too short' do
     result = Phonelib.parse('+229 123456789').validation(possible: true)
+
+    expect(result.errors.details).to eq(
+      [{
+        error: :too_short,
+        actual_length: 9,
+        expected_lengths: [10]
+      }]
+    )
+  end
+
+  it 'reports an invalid length that falls in a gap between permitted lengths' do
+    result = Phonelib.parse('+506 123456789').validation(possible: true)
 
     expect(result.errors.details).to eq(
       [{
@@ -246,6 +258,16 @@ describe 'phone validation diagnostics' do
         expected_lengths: [8, 10]
       }]
     )
+  end
+
+  it 'exposes invalid? as the negation of valid?' do
+    invalid = Phonelib.parse('+506 123456789').validation(possible: true)
+    valid = Phonelib.parse('+44 20 7031 3000').validation
+
+    expect(invalid.invalid?).to be(true)
+    expect(invalid.valid?).to be(false)
+    expect(valid.invalid?).to be(false)
+    expect(valid.valid?).to be(true)
   end
 
   it 'reports a local-only possibility without changing Phone#possible?' do
