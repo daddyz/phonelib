@@ -94,6 +94,16 @@ Phonelib.double_zero_preference = :national
 Phonelib.parse('00687751234').e164 # => "+33687751234" (France)
 ```
 
+To never read a number starting with ```00``` as a national number when ```00``` is the international prefix of the passed or default country, set ```:international_only```. A truncated or mistyped international number then stays invalid instead of becoming a valid number of that country. Countries whose international prefix is not ```00``` (for example JP, where national numbers like ```0066 812 345``` exist) still get the national reading.
+
+``` ruby
+Phonelib.default_country = 'FR'
+Phonelib.parse('00612345678').valid? # => true ("+33612345678")
+Phonelib.double_zero_preference = :international_only
+Phonelib.parse('00612345678').valid? # => false
+Phonelib.parse('0066812345', 'JP').valid? # => true
+```
+
 To set different extension separator on formatting, this setting doesn't affect parsing. Default setting is ';'
 
 ``` ruby

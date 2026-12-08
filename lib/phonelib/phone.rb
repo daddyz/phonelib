@@ -222,7 +222,9 @@ module Phonelib
 
     # @private a leading 00 is read as an international prefix first; when
     # that reading is not valid (or always, with double_zero_preference set to
-    # :national), retry it as national digits of the passed or default country
+    # :national), retry it as national digits of the passed or default country.
+    # With :international_only, countries whose own international prefix
+    # matches the 00 are skipped: no national number of theirs starts with 00
     def national_double_zero_fallback(country)
       return unless (country || Phonelib.default_country) &&
                     significant_original_s.start_with?('00') &&
@@ -233,6 +235,14 @@ module Phonelib
       # only the passed or default country: parsing strips its IDD again and
       # would read the remaining digits as another country's national number
       national_countries = country_or_default_country(national_country)
+      if Phonelib.double_zero_preference == :international_only
+        national_countries = national_countries.reject { |c| country_international_prefix?(c) }
+        if national_countries.empty?
+          @original_starts_with_plus_or_double_zero = true
+          return
+        end
+      end
+
       national_data = analyze(sanitized, national_countries).slice(*national_countries)
       if national_reading_better?(national_data)
         @passed_country = national_country

@@ -162,6 +162,71 @@ describe 'International dialling prefixes' do
     end
   end
 
+  context 'with double_zero_preference set to :international_only' do
+    before do
+      Phonelib.double_zero_preference = :international_only
+    end
+
+    it 'does not read a truncated international number as national of the passed country' do
+      phone = Phonelib.parse('003312345678', 'LU')
+      expect(phone.valid?).to eq(false)
+      expect(phone.country).not_to eq('LU')
+    end
+
+    it 'does not read an invalid international number as national of the default country' do
+      Phonelib.default_country = 'FR'
+      phone = Phonelib.parse('00612345678')
+      expect(phone.valid?).to eq(false)
+      expect(phone.e164).to eq('+612345678')
+    end
+
+    it 'keeps a truncated international number invalid with a default country' do
+      Phonelib.default_country = 'FR'
+      expect(Phonelib.parse('003312345678').valid?).to eq(false)
+    end
+
+    it 'does not read a national number with an extra 00 in a country whose prefix is 00' do
+      Phonelib.default_country = 'FR'
+      phone = Phonelib.parse('00' + Phonelib.phone_data.fetch('FR')[:types][:mobile][:example_number])
+      expect(phone.valid? && phone.country == 'FR').to eq(false)
+    end
+
+    it 'still reads a valid international number' do
+      data = Phonelib.phone_data.fetch('AD')
+      international = data[:country_code] + data[:types][:fixed_line][:example_number]
+      phone = Phonelib.parse('00' + international, 'FR')
+      expect(phone.valid?).to eq(true)
+      expect(phone.country).to eq('AD')
+      expect(phone.e164).to eq('+' + international)
+    end
+
+    it 'still parses a JP national number starting with 00 with a passed country' do
+      phone = Phonelib.parse('0066812345', 'JP')
+      expect(phone.valid?).to eq(true)
+      expect(phone.country).to eq('JP')
+      expect(phone.e164).to eq('+810066812345')
+    end
+
+    it 'still parses a JP national number starting with 00 with a default country' do
+      Phonelib.default_country = 'JP'
+      phone = Phonelib.parse('0066812345')
+      expect(phone.valid?).to eq(true)
+      expect(phone.country).to eq('JP')
+    end
+
+    it 'keeps the JP national reading among several default countries' do
+      Phonelib.default_country = %w[FR JP]
+      phone = Phonelib.parse('0066812345')
+      expect(phone.valid?).to eq(true)
+      expect(phone.country).to eq('JP')
+    end
+
+    it 'accepts a string' do
+      Phonelib.double_zero_preference = 'international_only'
+      expect(Phonelib.double_zero_preference).to eq(:international_only)
+    end
+  end
+
   it 'rejects an unknown double_zero_preference' do
     expect { Phonelib.double_zero_preference = :domestic }.to raise_error(ArgumentError)
     expect(Phonelib.double_zero_preference).to eq(:international)

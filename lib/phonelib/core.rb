@@ -198,7 +198,7 @@ module Phonelib
     end
 
     # @private allowed values for double_zero_preference
-    DOUBLE_ZERO_PREFERENCES = [:international, :national].freeze
+    DOUBLE_ZERO_PREFERENCES = [:international, :national, :international_only].freeze
 
     # @private how to read a leading 00 when a passed or default country is set
     @@double_zero_preference = :international
@@ -206,13 +206,17 @@ module Phonelib
     # getter for double zero preference
     # @return [Symbol] :international (default) reads a leading 00 as an
     #   international prefix first, :national prefers a valid national number
-    #   of the passed or default country
+    #   of the passed or default country, :international_only never reads it
+    #   as a national number of a country whose own international prefix
+    #   matches the 00 (countries like JP, where 00 is not the international
+    #   prefix, still get the national reading)
     def double_zero_preference
       @@double_zero_preference
     end
 
     # setter for double zero preference
-    # @param preference [Symbol|String] :international or :national
+    # @param preference [Symbol|String] :international, :national or
+    #   :international_only
     # @return [Symbol] reading preferred for numbers starting with 00
     def double_zero_preference=(preference)
       preference = preference.to_s.to_sym

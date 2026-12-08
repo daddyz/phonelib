@@ -1,4 +1,5 @@
 ## Upcoming Changes (unreleased)
+- Add `Phonelib.double_zero_preference = :international_only` to stop reading a `00` number as a national number of a passed or default country whose international prefix is `00`
 - Add `Phone#tel_uri` and `Phone#fax_uri` to get a link href, with the extension as the RFC 3966 `ext` parameter
 
 ## 0.6.55 - 10 January 2022
