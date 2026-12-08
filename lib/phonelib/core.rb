@@ -52,7 +52,8 @@ module Phonelib
     end
 
     # @private used to cache regular expressions built from a country data or
-    # format hash, by kind and then by the hash itself
+    # format hash, by kind and then by the hash itself, and format templates
+    # built from the phone data, by kind and then by their source values
     @@phone_data_regexp_cache = {}
 
     # @private getter for phone data regexp cache (internal use only)
