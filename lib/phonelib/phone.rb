@@ -269,9 +269,19 @@ module Phonelib
               else
                 cr("[#{Phonelib.extension_separate_symbols}]")
               end
+      if original.instance_of?(String) && !original.match?(regex)
+        # what split gives without a separator: a copy of the number and an
+        # empty extension (US-ASCII, as from [].join)
+        return original.empty? ? ['', ''] : [String.new(original), NO_EXTENSION]
+      end
+
       split = (original || '').split regex
       [split.first || '', split[1..-1] && split[1..-1].join || '']
     end
+
+    # @private empty extension as split returns it; initialize replaces it
+    NO_EXTENSION = String.new(encoding: Encoding::US_ASCII).freeze
+    private_constant :NO_EXTENSION
 
     # @private get main country for code among provided countries
     def main_country(countries_array)
