@@ -1422,6 +1422,32 @@ describe Phonelib do
       expect(p1.valid?).to be(p2.valid?)
       expect(p1.international).to eq(p2.international)
     end
+
+    it 'should parse area code 55 the same way with any formatting' do
+      ['55 96722-8964', '(55) 96722-8964', ' 55 96722-8964', '5 5 96722-8964'].each do |number|
+        phone = Phonelib.parse(number, 'BR')
+        expect(phone.valid?).to be(true), "#{number} not valid"
+        expect(phone.e164).to eq('+5555967228964')
+        expect(phone.national).to eq('(55) 96722-8964')
+        expect(Phonelib.valid_for_country?(number, 'BR')).to be(true), "#{number} not valid for country"
+      end
+    end
+
+    it 'should parse a formatted national number starting with its country code' do
+      {
+        '(48) 347 71 08' => ['PL', '+48483477108'],
+        '(398) 954 9990' => ['IT', '+393989549990']
+      }.each do |number, (country, e164)|
+        expect(Phonelib.parse(number, country).e164).to eq(e164)
+      end
+    end
+
+    it 'should not change a formatted number that already has the country code' do
+      ['(55) 55 96722-8964', '(+55) 55 96722-8964', '(0055) 55 96722-8964'].each do |number|
+        expect(Phonelib.parse(number, 'BR').e164).to eq('+5555967228964')
+      end
+      expect(Phonelib.parse('(55) 11 96722-8964', 'BR').e164).to eq('+5511967228964')
+    end
   end
 
   context 'issue #324' do

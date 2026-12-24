@@ -98,7 +98,7 @@ module Phonelib
       Phonelib.phone_data[country] &&
         Phonelib.phone_data[country][Core::DOUBLE_COUNTRY_PREFIX_FLAG] &&
         !original_starts_with_plus_or_double_zero? &&
-        original_s.start_with?(Phonelib.phone_data[country][Core::COUNTRY_CODE])
+        sanitized.start_with?(Phonelib.phone_data[country][Core::COUNTRY_CODE])
     end
 
     # changes phone to with/without double country prefix
