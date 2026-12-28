@@ -12,7 +12,10 @@ module Phonelib
       FILES.each do |file|
         YAML.load_file(file).each do |locale, data|
           data['errors']['messages'].each do |key, message|
-            unless I18n.backend.exists?(locale, key, scope: [:errors, :messages])
+            # Pass the full key instead of a scope: i18n < 1.8.3 doesn't accept options
+            # here, and some later versions accept the scope but ignore it.
+            full_key = ['errors', 'messages', key].join(I18n.default_separator)
+            unless I18n.backend.exists?(locale, full_key)
               I18n.backend.store_translations(locale, errors: { messages: { key => message } })
             end
           end

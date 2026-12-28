@@ -331,7 +331,7 @@ module Phonelib
       allowed_countries = normalize_validation_values(options[:countries]) do |country|
         country.to_s.upcase
       end
-      matched_countries = possible ? possible_policy_countries : valid_countries
+      matched_countries = possible ? countries : valid_countries
       if !options[:countries].nil? && (matched_countries & allowed_countries).empty?
         errors << ValidationError.new(
           :country_not_allowed,
@@ -344,13 +344,6 @@ module Phonelib
         errors << ValidationError.new(:extension_not_allowed, extension_present: true)
       end
       errors
-    end
-
-    def possible_policy_countries
-      return countries if countries.any?
-
-      context = diagnostic_number_context
-      context ? [context.last[:id]].compact : []
     end
 
     def normalize_validation_values(value)

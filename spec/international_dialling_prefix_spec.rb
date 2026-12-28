@@ -269,4 +269,59 @@ describe 'International dialling prefixes' do
       expect(phone.e164).to eq('+37061111111')
     end
   end
+
+  describe '#explicit_international_prefix?' do
+    # be(true) / be(false) also check that a real boolean is returned
+    {
+      'a plus' => '+31612345678',
+      'a double zero' => '0031612345678',
+      'a plus after leading formatting' => ' (+31) 612-345-678',
+      'a double zero after leading formatting' => ' (0031) 612-345-678'
+    }.each do |description, input|
+      it "is true for a number starting with #{description}" do
+        expect(Phonelib.parse(input).explicit_international_prefix?).to be(true)
+        expect(Phonelib.parse(input, 'NL').explicit_international_prefix?).to be(true)
+      end
+    end
+
+    {
+      'a country code without a prefix' => '31612345678',
+      'a national number' => '0612345678',
+      'a plus that is not leading' => '31+612345678',
+      'only zeros' => '0000000000',
+      "another country's dialling prefix" => '01131612345678',
+      'an empty string' => '',
+      'nil' => nil
+    }.each do |description, input|
+      it "is false for #{description}" do
+        expect(Phonelib.parse(input).explicit_international_prefix?).to be(false)
+      end
+    end
+
+    it 'does not depend on the number being valid' do
+      phone = Phonelib.parse('+3161')
+      expect(phone.valid?).to be(false)
+      expect(phone.explicit_international_prefix?).to be(true)
+    end
+
+    it "is false for the passed country's own dialling prefix not starting with 00" do
+      phone = Phonelib.parse('011' + @destination, 'US')
+      expect(phone.e164).to eq('+' + @destination)
+      expect(phone.explicit_international_prefix?).to be(false)
+    end
+
+    it 'is false when a leading 00 is read as part of a national number' do
+      expect(Phonelib.parse('0066812345', 'JP').explicit_international_prefix?).to be(false)
+      expect(Phonelib.parse('0066812345').explicit_international_prefix?).to be(true)
+    end
+
+    it 'follows double_zero_preference when both 00 readings are valid' do
+      data = Phonelib.phone_data.fetch('NC')
+      input = '00' + data[:country_code] + data[:types][:mobile][:example_number]
+      expect(Phonelib.parse(input, 'FR').explicit_international_prefix?).to be(true)
+
+      Phonelib.double_zero_preference = :national
+      expect(Phonelib.parse(input, 'FR').explicit_international_prefix?).to be(false)
+    end
+  end
 end
