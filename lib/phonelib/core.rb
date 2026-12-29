@@ -259,7 +259,9 @@ module Phonelib
     end
 
     def add_additional_regex(country, type, national_regex)
-      return unless Phonelib::Core::TYPES_DESC.key?(type.to_sym)
+      # phone data is keyed by symbols, a type kept as a string is never read
+      type = type.to_sym
+      return unless Phonelib::Core::TYPES_DESC.key?(type)
       return unless national_regex.is_a?(String)
       @@phone_data = @@data_by_country_codes = nil
       @@phone_data_regexp_cache.clear

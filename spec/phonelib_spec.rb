@@ -1330,6 +1330,20 @@ describe Phonelib do
       Phonelib.additional_regexes = [[:us, :mobile, '0{10}'], [:us, :mobile, '1{10}']]
       expect(Phonelib.dump_additional_regexes).to eq([['US', :mobile, '0{10}'], ['US', :mobile, '1{10}']])
     end
+
+    it 'applies patterns added with the type given as a string' do
+      Phonelib.add_additional_regex 'us', 'mobile', '0{10}'
+      phone = Phonelib.parse('+1-000-000-0000')
+      expect(phone.valid?).to be(true)
+      expect(phone.types).to eq([Phonelib::Core::MOBILE])
+      expect(Phonelib.dump_additional_regexes).to eq([['US', :mobile, '0{10}']])
+    end
+
+    it 'loads a dump whose types were serialized to strings' do
+      Phonelib.additional_regexes = [['US', 'mobile', '0{10}'], ['US', 'pager', '1{10}']]
+      expect(Phonelib.parse('+1-000-000-0000').types).to eq([Phonelib::Core::MOBILE])
+      expect(Phonelib.parse('+1-111-111-1111').types).to eq([Phonelib::Core::PAGER])
+    end
   end
 
   context 'issue #277 double prefix with country' do
