@@ -140,8 +140,9 @@ module Phonelib
     def area_code_possible?
       return false if impossible?
 
-      # has national prefix
-      return false unless country_data[Core::NATIONAL_PREFIX] || country == 'IT'
+      # has national prefix or is a known exception
+      return false unless country_data[Core::NATIONAL_PREFIX] ||
+                          Core::AREA_CODE_COUNTRIES_WITHOUT_NATIONAL_PREFIX.include?(country)
       # fixed or mobile
       return false unless Core::AREA_CODE_TYPES.include?(type)
       # mobile && mexico, argentina, brazil

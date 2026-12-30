@@ -402,6 +402,9 @@ module Phonelib
     # @private Area code possible types
     AREA_CODE_TYPES = [FIXED_LINE, FIXED_OR_MOBILE, MOBILE].freeze
 
+    # @private Countries that have area codes but no national prefix
+    AREA_CODE_COUNTRIES_WITHOUT_NATIONAL_PREFIX = %w(IT MX).freeze
+
     # @private Area code countries for mobile type
     AREA_CODE_MOBILE_COUNTRIES = %w(AR MX BR).freeze
 
