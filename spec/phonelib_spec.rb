@@ -619,6 +619,13 @@ describe Phonelib do
       expect(Phonelib.parse('+5491132277150').area_code).to eq('11')
 
     end
+
+    it 'should return area code for Mexico, which has no national prefix' do
+      expect(Phonelib.parse('+523312345678').area_code).to eq('33')
+      expect(Phonelib.parse('+522221234567').area_code).to eq('222')
+      expect(Phonelib.parse('33 1234 5678', 'MX').area_code).to eq('33')
+      expect(Phonelib.parse('+528001234567').area_code).to be_nil
+    end
   end
 
   context 'local_number method' do
